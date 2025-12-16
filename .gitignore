@@ -1,0 +1,33 @@
+# Ignore compiled class files
+bin/
+*.class
+
+# Ignore virtual environments
+.venv/
+
+# Ignore IDE and editor settings
+.vscode/
+.settings/
+.classpath
+.project
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore backup and old files
+*.bak
+*.old
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore log files
+*.log
+
+# Ignore environment files
+.env
+
+# Ignore other common files
+*.swp

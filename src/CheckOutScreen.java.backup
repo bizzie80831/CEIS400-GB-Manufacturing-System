@@ -1,0 +1,544 @@
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class CheckOutScreen extends JFrame {
+    private String warehouse;
+    private JTextField employeeIDField;
+    private JTextField employeeNameField;
+    private JTextField employeeCredentialsField;
+    private JTextField equipmentIDField;
+    private JLabel statusLabel;
+    private JButton addButton;
+    private JButton checkOutButton;
+    private JButton removeButton;
+    private JButton clearAllButton;
+    private JButton backButton;
+    private JTable checkOutTable;
+    private DefaultTableModel tableModel;
+    
+    // Color scheme - matching CheckInScreen
+    private final Color PRIMARY_COLOR = new Color(41, 128, 185);
+    private final Color SUCCESS_COLOR = new Color(39, 174, 96);
+    private final Color WARNING_COLOR = new Color(243, 156, 18);
+    private final Color DANGER_COLOR = new Color(231, 76, 60);
+    private final Color BACKGROUND_COLOR = new Color(236, 240, 241);
+    private final Color CARD_COLOR = Color.WHITE;
+
+    public CheckOutScreen(String warehouse) {
+        this.warehouse = warehouse;
+
+        setTitle("Equipment Check-Out System - " + warehouse);
+        setSize(1000, 750);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(BACKGROUND_COLOR);
+        
+        // Header Panel
+        JPanel headerPanel = createHeaderPanel();
+        
+        // Employee Panel
+        JPanel employeePanel = createEmployeePanel();
+        
+        // Equipment Panel
+        JPanel equipmentPanel = createEquipmentPanel();
+        
+        // Table Panel
+        JPanel tablePanel = createTablePanel();
+        
+        // Button Panel
+        JPanel buttonPanel = createButtonPanel();
+        
+        // Status Panel
+        JPanel statusPanel = createStatusPanel();
+        
+        // Combine employee and equipment panels
+        JPanel topInputPanel = new JPanel(new GridLayout(1, 2, 15, 0));
+        topInputPanel.setBackground(BACKGROUND_COLOR);
+        topInputPanel.add(employeePanel);
+        topInputPanel.add(equipmentPanel);
+        
+        // Combine all center content
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        centerPanel.setBackground(BACKGROUND_COLOR);
+        centerPanel.add(topInputPanel, BorderLayout.NORTH);
+        centerPanel.add(tablePanel, BorderLayout.CENTER);
+        
+        // Add all panels to main panel
+        mainPanel.add(headerPanel, BorderLayout.NORTH);
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+        mainPanel.add(buttonPanel, BorderLayout.SOUTH);
+        
+        add(mainPanel, BorderLayout.CENTER);
+        add(statusPan(Box.createRigidArea(new Dimension(0, 10))); // Add space between components
+        mainPanel.add(buttonPanel);
+
+        // Add main panel and status label to the frame
+        add(mainPanel, BorderLayout.CENTER);
+        add(statusLabel, BorderLayout.SOUTH);
+
+        // Add document listener to the employee ID field to update the employee name
+        employeeIDField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                updateEmployeeName();
+            }
+
+            @Override
+           Setup action listeners
+        setupActionListeners();
+    }
+    
+    private JPanel createHeaderPanel() {
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setBackground(PRIMARY_COLOR);
+        headerPanel.setBorder(new EmptyBorder(15, 20, 15, 20));
+        
+        JLabel titleLabel = new JLabel("➡ EQUIPMENT CHECK-OUT");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 28));
+        titleLabel.setForeground(Color.WHITE);
+        
+        JLabel warehouseLabel = new JLabel("Location: " + warehouse);
+        warehouseLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        warehouseLabel.setForeground(new Color(236, 240, 241));
+        
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setBackground(PRIMARY_COLOR);
+        titlePanel.add(titleLabel, BorderLayout.CENTER);
+        titlePanel.add(warehouseLabel, BorderLayout.SOUTH);
+        
+        headerPanel.add(titlePanel, BorderLayout.WEST);
+        
+        return headerPanel;
+    }
+    
+    private JPanel createEmployeePanel() {
+        JPanel employeePanel = new JPanel(new BorderLayout(10, 10));
+        employeePanel.setBackground(CARD_COLOR);
+        employeePanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(PRIMARY_COLOR, 2),
+            new EmptyBorder(20, 20, 20, 20)
+        ));
+        
+        JLabel title = new JLabel("👤 Employee Information");
+        title.setFont(new Font("Arial", Font.BOLD, 18));.trim();
+        if (employeeIDText.isEmpty()) {
+            employeeNameField.setText("");
+            employeeCredentialsField.setText("");
+            updateStatus("Enter Employee ID to begin", PRIMARY_COLOR);
+            return;
+        }
+
+        try {
+            int employeeID = Integer.parseInt(employeeIDText);
+            CheckOutService checkOutService = new CheckOutService();
+            MaintenanceEmployee maintenanceEmployee = checkOutService.getMaintenanceEmployee(employeeID);
+            if (maintenanceEmployee != null) {
+                employeeNameField.setText(maintenanceEmployee.getName());
+                employeeCredentialsField.setText(maintenanceEmployee.getCredentials());
+                employeeIDField.setEditable(false);
+                employeeIDField.setBackground(new Color(236, 240, 241));
+                updateStatus("✓ Employee validated - Ready to add equipment", SUCCESS_COLOR);
+            } else {
+                employeeNameField.setText("");
+         f (employeeIDField.getText().trim().isEmpty()) {
+            updateStatus("✗ Please enter employee ID first", WARNING_COLOR);
+            return;
+        }
+        
+        if (equipmentIDField.getText().trim().isEmpty()) {
+            updateStatus("✗ Please enter equipment ID", WARNING_COLOR);
+            return;
+        }
+        
+        try {
+            int employeeID = Integer.parseInt(employeeIDField.getText().trim());
+            int equipmentID = Integer.parseInt(equipmentIDField.getText().trim());
+
+            CheckOutService checkOutService = new CheckOutService();
+            String[] equipmentDetails = checkOutService.getEquipmentDetails(equipmentID);
+
+            // Check if equipment exists
+            if (equipmentDetails[0].equals("N/A")) {
+                updateStatus("✗ Equipment ID not found", DANGER_COLOR);
+                return;
+            }
+
+            // Check employee credentials
+            if (!checkOutService.checkEmployeeCredentials(employeeID, equipmentID)) {
+                updateStatus("✗ Employee does not have required credentials: " + equipmentDetails[1], DANGER_COLOR);
+                return;
+            }
+
+            // Check if equipment ID is already in the table
+            for (int i = 0; i < tableModel.getRowCount(); i++) {
+                if ((int) tableModel.getValueAt(i, 0) == equipmentID) {
+                    updateStatus("✗ Equipment is already in cart", WARNING_COLOR);
+            updateStatus("✗ No equipment in cart to check out", WARNING_COLOR);
+            return;
+        }
+
+        try {
+            CheckOutService checkOutService = new CheckOutService();
+            int employeeID = Integer.parseInt(employeeIDField.getText().trim());
+            
+            int successCount = 0;
+            int failCount = 0;
+
+            for (int i = 0; i < rowCount; i++) {
+                int equipmentID = (int) tableModel.getValueAt(i, 0);
+                String result = checkOutService.processCheckOut(employeeID, equipmentID);
+                if (result.contains("successfully")) {
+                    successCount++;
+                } else {
+                    failCount++;
+                }
+            }
+
+            // Clear the table after checking out
+            tableModel.setRowCount(0);
+            employeeIDField.setText("");
+            employeeNameField.setText("");
+            employeeCredentialsField.setText("");
+            equipmentIDField.setText("");
+            employeeIDField.setEditable(true);
+            employeeIDField.setBackground(Color.WHITE);
+            
+            if (failCount == 0) {
+                updateStatus("✓ Check-out complete! " + successCount + " items checked out successfully", SUCCESS_COLOR);
+                
+                // Show success dialog
+                JOptionPane.showMessageDialog(this, 
+                    "Check-out completed successfully!\n" + 
+                    successCount + " item(s) checked out.\n" +
+                    "Return date: 2 weeks from today",
+                    "Check-Out Complete", 
+                    JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                updateStatus("⚠ Partial success: " + successCount + " succeeded, " + failCount + " failed", WARNING_COLOR);
+            }
+        } catch (NumberFormatException e) {
+            updateStatus("✗ Invalid employee ID", DANGER_COLOR);
+        }
+    }
+    
+    private void updateStatus(String message, Color color) {
+        statusLabel.setText(message);
+        statusLabel.getParent().setBackground(color.darker()eption e) {
+            updateStatus("✗ Invalid equipment ID format", DANGER_COLOR);
+        }
+    }
+    
+    private void removeSelectedEquipment() {
+        int selectedRow = checkOutTable.getSelectedRow();
+        if (selectedRow == -1) {
+            updateStatus("✗ Please select an item to remove", WARNING_COLOR);
+            return;
+        }
+        
+        int equipmentID = (int) tableModel.getValueAt(selectedRow, 0);
+        tableModel.removeRow(selectedRow);
+        updateStatus("✓ Equipment " + equipmentID + " removed from cart", SUCCESS_COLOR);
+    }
+    
+    private void clearAll() {
+        if (tableModel.getRowCount() == 0) {
+            updateStatus("Cart is already empty", WARNING_COLOR);
+            return;
+        }
+        
+        int response = JOptionPane.showConfirmDialog(this, 
+            "Are you sure you want to clear all items from the cart?", 
+            "Clear Cart", 
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE);
+            
+        if (response == JOptionPane.YES_OPTION) {
+            tableModel.setRowCount(0);
+            employeeIDField.setText("");
+            employeeNameField.setText("");
+            employeeCredentialsField.setText("");
+            equipmentIDField.setText("");
+            employeeIDField.setEditable(true);
+            employeeIDField.setBackground(Color.WHITE);
+            updateStatus("Cart cleared - Ready for new check-out", PRIMARY_COLOR);
+        }order(new Color(189, 195, 199), 2),
+            new EmptyBorder(5, 10, 5, 10)
+        ));
+        
+        fieldsPanel.add(idLabel);
+        fieldsPanel.add(employeeIDField);
+        fieldsPanel.add(nameLabel);
+        fieldsPanel.add(employeeNameField);
+        fieldsPanel.add(credLabel);
+        fieldsPanel.add(employeeCredentialsField);
+        
+        employeePanel.add(title, BorderLayout.NORTH);
+        employeePanel.add(fieldsPanel, BorderLayout.CENTER);
+        
+        return employeePanel;
+    }
+    
+    private JPanel createEquipmentPanel() {
+        JPanel equipmentPanel = new JPanel(new BorderLayout(10, 10));
+        equipmentPanel.setBackground(CARD_COLOR);
+        equipmentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(PRIMARY_COLOR, 2),
+            new EmptyBorder(20, 20, 20, 20)
+        ));
+        
+        JLabel title = new JLabel("🔧 Equipment Selection");
+        title.setFont(new Font("Arial", Font.BOLD, 18));
+        title.setForeground(PRIMARY_COLOR);
+        
+        JPanel fieldsPanel = new JPanel(new BorderLayout(10, 10));
+        fieldsPanel.setBackground(CARD_COLOR);
+        
+        JLabel idLabel = new JLabel("Equipment ID:");
+        idLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        
+        equipmentIDField = new JTextField();
+        equipmentIDField.setFont(new Font("Arial", Font.PLAIN, 14));
+        equipmentIDField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(189, 195, 199), 2),
+            new EmptyBorder(5, 10, 5, 10)
+        ));
+        
+        addButton = createStyledButton("+ Add to Cart", SUCCESS_COLOR);
+        addButton.setPreferredSize(new Dimension(150, 40));
+        
+        JPanel inputPanel = new JPanel(new BorderLayout(10, 0));
+        inputPanel.setBackground(CARD_COLOR);
+        inputPanel.add(equipmentIDField, BorderLayout.CENTER);
+        inputPanel.add(addButton, BorderLayout.EAST);
+        
+        fieldsPanel.add(idLabel, BorderLayout.NORTH);
+        fieldsPanel.add(inputPanel, BorderLayout.CENTER);
+        
+        equipmentPanel.add(title, BorderLayout.NORTH);
+        equipmentPanel.add(fieldsPanel, BorderLayout.CENTER);
+        
+        return equipmentPanel;
+    }
+    
+    private JPanel createTablePanel() {
+        JPanel tablePanel = new JPanel(new BorderLayout(10, 10));
+        tablePanel.setBackground(CARD_COLOR);
+        tablePanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(PRIMARY_COLOR, 2),
+            new EmptyBorder(20, 20, 20, 20)
+        ));
+        
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setBackground(CARD_COLOR);
+        
+        JLabel tableTitle = new JLabel("📋 Check-Out Cart");
+        tableTitle.setFont(new Font("Arial", Font.BOLD, 18));
+        tableTitle.setForeground(PRIMARY_COLOR);
+        
+        removeButton = createStyledButton("− Remove Selected", DANGER_COLOR);
+        removeButton.setPreferredSize(new Dimension(150, 30));
+        
+        titlePanel.add(tableTitle, BorderLayout.WEST);
+        titlePanel.add(removeButton, BorderLayout.EAST);
+        
+        // Table
+        tableModel = new DefaultTableModel(
+            new String[]{"Equipment ID", "Description", "Required Credentials", "Location"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        checkOutTable = new JTable(tableModel);
+        checkOutTable.setFont(new Font("Arial", Font.PLAIN, 13));
+        checkOutTable.setRowHeight(35);
+        checkOutTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
+        checkOutTable.getTableHeader().setBackground(PRIMARY_COLOR);
+        checkOutTable.getTableHeader().setForeground(Color.WHITE);
+        checkOutTable.setSelectionBackground(new Color(52, 152, 219));
+        checkOutTable.setSelectionForeground(Color.WHITE);
+        
+        // Center align cells
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        for (int i = 0; i < checkOutTable.getColumnCount(); i++) {
+            checkOutTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
+        }
+        
+        JScrollPane scrollPane = new JScrollPane(checkOutTable);
+        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(189, 195, 199), 1));
+        
+        tablePanel.add(titlePanel, BorderLayout.NORTH);
+        tablePanel.add(scrollPane, BorderLayout.CENTER);
+        
+        return tablePanel;
+    }
+    
+    private JPanel createButtonPanel() {
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
+        buttonPanel.setBackground(BACKGROUND_COLOR);
+        
+        checkOutButton = createStyledButton("✓ Complete Check-Out", SUCCESS_COLOR);
+        clearAllButton = createStyledButton("✕ Clear All", WARNING_COLOR);
+        backButton = createStyledButton("← Back to Main", new Color(52, 73, 94));
+        
+        Dimension buttonSize = new Dimension(220, 45);
+        checkOutButton.setPreferredSize(buttonSize);
+        clearAllButton.setPreferredSize(buttonSize);
+        backButton.setPreferredSize(buttonSize);
+        
+        buttonPanel.add(checkOutButton);
+        buttonPanel.add(clearAllButton);
+        buttonPanel.add(backButton);
+        
+        return buttonPanel;
+    }
+    
+    private JPanel createStatusPanel() {
+        JPanel statusPanel = new JPanel(new BorderLayout());
+        statusPanel.setBackground(new Color(44, 62, 80));
+        statusPanel.setBorder(new EmptyBorder(10, 20, 10, 20));
+        
+        statusLabel = new JLabel("Enter Employee ID to begin");
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        statusLabel.setForeground(Color.WHITE);
+        statusLabel.setHorizontalAlignment(JLabel.CENTER);
+        
+        statusPanel.add(statusLabel, BorderLayout.CENTER);
+        
+        return statusPanel;
+    }
+    
+    private JButton createStyledButton(String text, Color bgColor) {
+        JButton button = new JButton(text);
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setBackground(bgColor);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        // Hover effect
+        button.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                button.setBackground(bgColor.darker());
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                button.setBackground(bgColor);
+            }
+        });
+        
+        return button;
+    }
+    
+    private void setupActionListeners() {
+        // Add document listener to the employee ID field
+        employeeIDField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                updateEmployeeName();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                updateEmployeeName();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                updateEmployeeName();
+            }
+        });
+
+        addButton.addActionListener(e -> addEquipmentToTable());
+        
+        removeButton.addActionListener(e -> removeSelectedEquipment());
+        
+        checkOutButton.addActionListener(e -> checkOutEquipment());
+        
+        clearAllButton.addActionListener(e -> clearAll());
+
+        backButton.addActionListener(e -> {
+            dispose();
+            new GBMainWindow(warehouse).setVisible(true);
+        }
+
+        int employeeID = Integer.parseInt(employeeIDText);
+        CheckOutService checkOutService = new CheckOutService();
+        MaintenanceEmployee maintenanceEmployee = checkOutService.getMaintenanceEmployee(employeeID);
+        if (maintenanceEmployee != null) {
+            employeeNameField.setText(maintenanceEmployee.getName());
+            employeeIDField.setEditable(false); // Grey out the employee ID field
+            statusLabel.setText("Valid employee ID entered.");
+        } else {
+            employeeNameField.setText("");
+            statusLabel.setText("Employee not found.");
+        }
+    }
+
+    private void addEquipmentToTable() {
+        int employeeID = Integer.parseInt(employeeIDField.getText());
+        int equipmentID = Integer.parseInt(equipmentIDField.getText());
+
+        CheckOutService checkOutService = new CheckOutService();
+        String[] equipmentDetails = checkOutService.getEquipmentDetails(equipmentID);
+
+        if (!checkOutService.checkEmployeeCredentials(employeeID, equipmentID)) {
+            statusLabel.setText("Employee does not have the required credentials.");
+            return;
+        }
+
+        // Check if equipment ID is already in the table
+        for (int i = 0; i < tableModel.getRowCount(); i++) {
+            if ((int) tableModel.getValueAt(i, 0) == equipmentID) {
+                statusLabel.setText("Equipment is already added.");
+                return;
+            }
+        }
+
+        // Check if the equipment is from the same warehouse
+        if (!warehouse.equals(equipmentDetails[2])) {
+            statusLabel.setText("This equipment is not available in your warehouse.");
+            return;
+        }
+
+        tableModel.addRow(new Object[]{equipmentID, equipmentDetails[0], equipmentDetails[1], equipmentDetails[2]});
+        statusLabel.setText("Equipment added to the list.");
+        equipmentIDField.setText("");
+    }
+
+    private void checkOutEquipment() {
+        int rowCount = tableModel.getRowCount();
+        if (rowCount == 0) {
+            statusLabel.setText("No equipment to check out.");
+            return;
+        }
+
+        CheckOutService checkOutService = new CheckOutService();
+        int employeeID = Integer.parseInt(employeeIDField.getText());
+
+        for (int i = 0; i < rowCount; i++) {
+            int equipmentID = (int) tableModel.getValueAt(i, 0);
+            String result = checkOutService.processCheckOut(employeeID, equipmentID);
+            statusLabel.setText(result);
+        }
+
+        // Clear the table after checking out
+        tableModel.setRowCount(0);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new CheckOutScreen("Main Warehouse").setVisible(true);
+        });
+    }
+}
