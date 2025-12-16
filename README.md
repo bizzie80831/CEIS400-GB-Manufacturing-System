@@ -261,13 +261,12 @@ Robert - DeVry University Software Engineering Student
 
 ---
 
+
 ## 🆘 Need Help?
 
-1. **Read the documentation** - Start with DESIGN_IMPROVEMENTS.md
-2. **Check implementation notes** - IMPLEMENTATION_NOTES.md has troubleshooting
-3. **Review visual specs** - VISUAL_REFERENCE.md shows all UI details
-4. **Test with sample data** - Use your own test data in the pre-existing database
-5. **Check error logs** - Console output shows exceptions
+1. **Read the README.md** - This file contains all available documentation and instructions.
+2. **Test with sample data** - Use your own test data in the pre-existing database.
+3. **Check error logs** - Console output shows exceptions.
 
 ---
 
