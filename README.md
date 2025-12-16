@@ -43,9 +43,10 @@ A professional, modern equipment check-in/check-out system for manufacturing fac
 
 ## 🚀 Quick Start
 
+
 ### Prerequisites
 - Java 8 or higher
-- Database with Equipment and MaintenanceEmployee tables
+- Pre-existing database (already set up in SQL Server Management Studio 20)
 - JDBC driver for your database
 
 ### Running the Application
@@ -83,9 +84,6 @@ CEIS400 GB Manufacturing System/
 │   ├── ReportGenerationWindow.java # Reports screen
 │   └── DBConnect.java          # Database connection
 ├── bin/                        # Compiled classes
-├── DESIGN_IMPROVEMENTS.md      # 📖 Detailed design documentation
-├── VISUAL_REFERENCE.md         # 🎨 Visual guide and specs
-├── IMPLEMENTATION_NOTES.md     # 🔧 Technical details
 └── README.md                   # This file
 ```
 
@@ -93,10 +91,8 @@ CEIS400 GB Manufacturing System/
 
 ## 📚 Documentation
 
-### For Developers
-- **[IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md)** - Technical implementation details, database schema, troubleshooting
-- **[VISUAL_REFERENCE.md](VISUAL_REFERENCE.md)** - UI specifications, color codes, layout details
-- **[DESIGN_IMPROVEMENTS.md](DESIGN_IMPROVEMENTS.md)** - Complete overview of all improvements and features
+
+
 
 ### Key Files
 - **CheckInScreen.java** - 350+ lines of modern UI code for check-in
@@ -270,7 +266,7 @@ Robert - DeVry University Software Engineering Student
 1. **Read the documentation** - Start with DESIGN_IMPROVEMENTS.md
 2. **Check implementation notes** - IMPLEMENTATION_NOTES.md has troubleshooting
 3. **Review visual specs** - VISUAL_REFERENCE.md shows all UI details
-4. **Test with sample data** - Use provided SQL scripts
+4. **Test with sample data** - Use your own test data in the pre-existing database
 5. **Check error logs** - Console output shows exceptions
 
 ---
